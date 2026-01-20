@@ -1,0 +1,7 @@
+{
+  "name": "SamX Food Nutrition Analyzer AI",
+  "description": "An AI-powered app that analyzes the nutritional content of your meals from a photo and/or text description, providing estimates for calories, protein, and carbohydrates.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}

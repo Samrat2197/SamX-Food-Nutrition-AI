@@ -1,0 +1,105 @@
+<div class="container">
+  <div class="header">
+    <h1>SamX Food Nutrition AI</h1>
+    <p>Analyze your meal's nutrition using a photo or text</p>
+  </div>
+
+  <div class="card">
+    <div class="input-grid">
+      <!-- Image Uploader -->
+      <div>
+        <input id="food-image-input" type="file" class="hidden-input" accept="image/*" (change)="onFileSelected($event)">
+        @if (imagePreviewUrl()) {
+          <div class="image-preview-wrapper">
+            <img [src]="imagePreviewUrl()" alt="Food preview" class="image-preview">
+            <button (click)="clearImage()" class="clear-btn" title="Remove image">&times;</button>
+          </div>
+        } @else {
+          <label for="food-image-input" class="upload-box">
+            <span>📷</span>
+            <span>Upload a food photo</span>
+            <span>PNG, JPG up to 10MB</span>
+          </label>
+        }
+      </div>
+
+      <!-- Text Input -->
+      <textarea [(ngModel)]="foodDescription" placeholder="Example: A cup of milk and 3 bourbon biscuits"></textarea>
+    </div>
+
+    <div class="action">
+      <button class="btn" (click)="analyzeMeal()" [disabled]="isLoading() || (!imageBase64() && !foodDescription())">
+        @if (isLoading()) {
+          <span>Analyzing...</span>
+        } @else {
+          <span>Analyze Meal</span>
+        }
+      </button>
+    </div>
+  </div>
+
+  <!-- Results, Loading, Error section -->
+  <div class="result">
+    @if (isLoading()) {
+      <h2>Analyzing Your Meal...</h2>
+      <div class="result-card">
+        <p>Our AI is working its magic. This may take a moment.</p>
+      </div>
+    } @else if (errorMessage()) {
+      <h2>An Error Occurred</h2>
+      <div class="result-card error-card">
+        <p><strong>Oops! Something went wrong.</strong></p>
+        <p>{{ errorMessage() }}</p>
+      </div>
+    } @else if (analysisResult()) {
+      <h2>Nutritional Analysis</h2>
+      <div class="result-card">
+        <!-- Totals Summary -->
+        <div class="totals-grid">
+          <div class="total-item">
+            <span class="total-label">Total Calories</span>
+            <span class="total-value">{{ totalCalories() | number:'1.0-0' }} kcal</span>
+          </div>
+          <div class="total-item">
+            <span class="total-label">Total Protein</span>
+            <span class="total-value">{{ totalProtein() | number:'1.0-1' }} g</span>
+          </div>
+          <div class="total-item">
+            <span class="total-label">Total Carbs</span>
+            <span class="total-value">{{ totalCarbs() | number:'1.0-1' }} g</span>
+          </div>
+        </div>
+        <!-- Detailed Breakdown Table -->
+        <h3>Itemized Breakdown</h3>
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th>Food Item</th>
+              <th>Portion Size</th>
+              <th>Calories</th>
+              <th>Protein (g)</th>
+              <th>Carbs (g)</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of analysisResult(); track item.foodItem) {
+              <tr>
+                <td>{{ item.foodItem }}</td>
+                <td>{{ item.portionSize }}</td>
+                <td>{{ item.calories | number:'1.0-0' }}</td>
+                <td>{{ item.protein | number:'1.0-1' }}</td>
+                <td>{{ item.carbohydrates | number:'1.0-1' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <!-- Initial state before first analysis -->
+      <h2>Nutritional Analysis</h2>
+      <div class="result-card">
+        <p>Results will appear here after analysis.</p>
+      </div>
+    }
+  </div>
+</div>
